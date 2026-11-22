@@ -21,7 +21,7 @@ git add .gitignore .gitattributes .githooks && git commit -q -m "base" || bad "b
 
 # 1. Ignored paths are not picked up by `git add -A`.
 mkdir -p proj/build proj/managed_components proj/.claude logs proj/certs
-for f in CLAUDE.md proj/CLAUDE.md proj/sdkconfig proj/sdkconfig.old proj/sdkconfig.secrets \
+for f in CLAUDE.md proj/CLAUDE.md proj/GEMINI.md proj/.gemini/settings.json proj/sdkconfig proj/sdkconfig.old proj/sdkconfig.secrets \
          proj/main/secrets.h .env proj/build/app.bin proj/managed_components/x.c \
          proj/.claude/settings.json logs/run.log proj/certs/dac.der proj/pai.pem; do
     mkdir -p "$(dirname "$f")"; echo x > "$f"
@@ -31,7 +31,7 @@ leaked=$(git diff --cached --name-only)
 [ -z "$leaked" ] && ok "ignored files not staged by git add -A" || bad "staged by add -A: $leaked"
 
 # 2. Force-added private files are rejected by pre-commit.
-for f in CLAUDE.md proj/CLAUDE.md proj/sdkconfig proj/sdkconfig.old proj/sdkconfig.secrets \
+for f in CLAUDE.md proj/CLAUDE.md proj/GEMINI.md proj/.gemini/settings.json proj/sdkconfig proj/sdkconfig.old proj/sdkconfig.secrets \
          proj/main/secrets.h .env proj/build/app.bin proj/managed_components/x.c \
          proj/.claude/settings.json logs/run.log proj/certs/dac.der proj/pai.pem; do
     git add -f "$f"

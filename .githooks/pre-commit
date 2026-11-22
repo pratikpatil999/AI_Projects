@@ -7,8 +7,8 @@ IFS='
 '   # split file lists on newlines only (paths may contain spaces)
 
 # Paths that must never be committed (mirrors .gitignore, catches `git add -f`).
-blocked_re='(^|/)(CLAUDE\.md|sdkconfig|sdkconfig\.old|sdkconfig\.secrets|secrets\.h|\.env(\..+)?)$'
-blocked_re="$blocked_re"'|(^|/)(\.claude|build|managed_components|logs|certs|factory|factory_data|mfg_binaries)/'
+blocked_re='(^|/)(CLAUDE\.md|GEMINI\.md|sdkconfig|sdkconfig\.old|sdkconfig\.secrets|secrets\.h|\.env(\..+)?)$'
+blocked_re="$blocked_re"'|(^|/)(\.claude|\.gemini|build|managed_components|logs|certs|factory|factory_data|mfg_binaries)/'
 blocked_re="$blocked_re"'|\.(der|pem|key|p12|pfx|log)$|onb_codes\.csv$|-qrcode\.png$'
 
 staged=$(git diff --cached --name-only --diff-filter=ACMR)

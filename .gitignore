@@ -1,6 +1,8 @@
 # --- Private notes / Claude config (never public) ---
 CLAUDE.md
+GEMINI.md
 .claude/
+.gemini/
 
 # --- ESP-IDF generated config & secrets ---
 sdkconfig

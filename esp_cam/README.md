@@ -1,12 +1,5 @@
-# ESP32 Camera Project
+# ESP32 camera board projects
 
-> **Status:** planned — hardware and goals to be defined.
+> **Status:** planned. Hardware and first project still to be decided.
 
-## Build & flash
-```sh
-cd esp_cam
-cp sdkconfig.secrets.example sdkconfig.secrets   # fill in credentials (gitignored)
-idf.py build
-idf.py -p <PORT> flash
-python ../tools/serial_capture.py <PORT> --reset
-```
+Each project gets its own subfolder here, with its own README and build steps.

@@ -7,4 +7,4 @@ if(EXISTS "${CMAKE_CURRENT_LIST_DIR}/sdkconfig.secrets")
 endif()
 
 include($ENV{IDF_PATH}/tools/cmake/project.cmake)
-project(xiao_c3_csi_occupancy)
+project(xiao_c3_matter_intruder)

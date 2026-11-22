@@ -1,0 +1,55 @@
+#!/bin/sh
+# Blocks private/generated files and known secret strings from being committed.
+# Secret strings: one per line in .git/info/secret-patterns (local only, never committed).
+
+fail=0
+IFS='
+'   # split file lists on newlines only (paths may contain spaces)
+
+# Paths that must never be committed (mirrors .gitignore, catches `git add -f`).
+blocked_re='(^|/)(CLAUDE\.md|sdkconfig|sdkconfig\.old|sdkconfig\.secrets|secrets\.h|\.env(\..+)?)$'
+blocked_re="$blocked_re"'|(^|/)(\.claude|build|managed_components|logs|certs|factory|factory_data|mfg_binaries)/'
+blocked_re="$blocked_re"'|\.(der|pem|key|p12|pfx|log)$|onb_codes\.csv$|-qrcode\.png$'
+
+staged=$(git diff --cached --name-only --diff-filter=ACMR)
+[ -z "$staged" ] && exit 0
+
+bad_paths=$(printf '%s\n' "$staged" | grep -v '\.example$' | grep -E "$blocked_re")
+if [ -n "$bad_paths" ]; then
+    echo "pre-commit: BLOCKED — these files must not be committed:" >&2
+    printf '  %s\n' $bad_paths >&2
+    fail=1
+fi
+
+# Non-empty credential-looking Kconfig values in any committed file (except *.example).
+for f in $(printf '%s\n' "$staged" | grep -v '\.example$'); do
+    if git show ":$f" 2>/dev/null | grep -a -q -E '^[[:space:]]*CONFIG_[A-Z0-9_]*(SSID|PASSWORD|PASSPHRASE|PASSWD|TOKEN|SECRET|API_KEY)[A-Z0-9_]*="[^"]+"'; then
+        echo "pre-commit: BLOCKED — $f sets a credential CONFIG_ value (move it to sdkconfig.secrets)" >&2
+        fail=1
+    fi
+done
+
+# Literal secret strings from .git/info/secret-patterns.
+pat_file=$(git rev-parse --git-path info/secret-patterns)
+if [ -f "$pat_file" ]; then
+    tmp=$(mktemp)
+    sed -e 's/\r$//' -e '/^[[:space:]]*#/d' -e '/^[[:space:]]*$/d' "$pat_file" > "$tmp"
+    if [ -s "$tmp" ]; then
+        for f in $staged; do
+            if git show ":$f" 2>/dev/null | grep -a -q -i -F -f "$tmp"; then
+                echo "pre-commit: BLOCKED — $f contains a string from secret-patterns" >&2
+                fail=1
+            fi
+        done
+    else
+        echo "pre-commit: warning — $pat_file has no patterns" >&2
+    fi
+    rm -f "$tmp"
+else
+    echo "pre-commit: warning — $pat_file not found; secret string scan skipped" >&2
+fi
+
+if [ $fail -ne 0 ]; then
+    echo "pre-commit: unstage with 'git restore --staged <file>' and retry." >&2
+fi
+exit $fail

@@ -1,0 +1,13 @@
+menu "App Wi-Fi"
+    config APP_WIFI_SSID
+        string "Wi-Fi SSID"
+        default ""
+        help
+            Set in sdkconfig.secrets (gitignored), never in sdkconfig.defaults.
+
+    config APP_WIFI_PASSWORD
+        string "Wi-Fi password"
+        default ""
+        help
+            Set in sdkconfig.secrets (gitignored), never in sdkconfig.defaults.
+endmenu

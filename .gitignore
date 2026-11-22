@@ -1,0 +1,41 @@
+# --- Private notes / Claude config (never public) ---
+CLAUDE.md
+.claude/
+
+# --- ESP-IDF generated config & secrets ---
+sdkconfig
+sdkconfig.old
+sdkconfig.secrets
+secrets.h
+.env
+.env.*
+!.env.example
+
+# --- Build output & downloaded components ---
+build/
+managed_components/
+
+# --- Matter certificates / factory data ---
+*.der
+*.pem
+*.key
+*.p12
+*.pfx
+certs/
+factory/
+factory_data/
+mfg_binaries/
+*onb_codes.csv
+*-qrcode.png
+
+# --- Logs ---
+*.log
+logs/
+
+# --- Editor / OS / Python ---
+.vscode/
+.idea/
+__pycache__/
+*.pyc
+Thumbs.db
+.DS_Store

@@ -1,0 +1,13 @@
+#!/bin/sh
+# Rejects commit messages containing any string from .git/info/secret-patterns.
+pat_file=$(git rev-parse --git-path info/secret-patterns)
+[ -f "$pat_file" ] || exit 0
+tmp=$(mktemp)
+sed -e 's/\r$//' -e '/^[[:space:]]*#/d' -e '/^[[:space:]]*$/d' "$pat_file" > "$tmp"
+rc=0
+if [ -s "$tmp" ] && grep -v '^#' "$1" | grep -q -i -F -f "$tmp"; then
+    echo "commit-msg: BLOCKED — commit message contains a string from secret-patterns" >&2
+    rc=1
+fi
+rm -f "$tmp"
+exit $rc

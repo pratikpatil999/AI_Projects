@@ -79,7 +79,9 @@ void wifi_sta_start(const wifi_sta_cbs_t *cbs)
 
     ESP_ERROR_CHECK(esp_netif_init());
     ESP_ERROR_CHECK(esp_event_loop_create_default());
-    esp_netif_create_default_wifi_sta();
+    esp_netif_t *netif = esp_netif_create_default_wifi_sta();
+    // Clear name in the router's device list (sent with the DHCP request).
+    ESP_ERROR_CHECK(esp_netif_set_hostname(netif, CONFIG_APP_HOSTNAME));
 
     // The Wi-Fi driver's info logs include the SSID: keep them to warnings and above.
     esp_log_level_set("wifi", ESP_LOG_WARN);

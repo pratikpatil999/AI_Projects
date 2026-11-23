@@ -1,4 +1,10 @@
 menu "App Wi-Fi"
+    config APP_HOSTNAME
+        string "Network hostname"
+        default "xiao-c3-intruder"
+        help
+            Name shown in the router / Google Home device list (DHCP hostname).
+
     config APP_WIFI_SSID
         string "Wi-Fi SSID"
         default ""

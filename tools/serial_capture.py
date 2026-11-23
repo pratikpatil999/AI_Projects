@@ -3,7 +3,7 @@
 
 Examples:
     python tools/serial_capture.py COM5                 # 10 s at 115200
-    python tools/serial_capture.py COM5 -t 30 --reset   # reset chip, capture boot + 30 s
+    python tools/serial_capture.py COM5 -t 30 --reset   # reset into app, capture 30 s
     python tools/serial_capture.py COM5 -o logs/run.log --until "Occupancy"
 
 Exits 0 on success, 2 if the port can't be opened, 3 if --until text was not seen.
@@ -11,6 +11,8 @@ Survives USB re-enumeration (e.g. USB-Serial-JTAG on ESP32-C3 after reset) by re
 """
 import argparse
 import os
+import shutil
+import subprocess
 import sys
 import time
 
@@ -32,12 +34,35 @@ def open_port(port: str, baud: int) -> "serial.Serial":
     return s
 
 
-def hard_reset(s: "serial.Serial") -> None:
-    # Same sequence idf_monitor uses: pulse EN via RTS with DTR (IO0/IO9) released.
-    s.dtr = False
+def esptool_watchdog_reset(port: str) -> bool:
+    """Reset into the app via esptool's watchdog reset.
+
+    On ESP32-C3/S3 USB-Serial-JTAG the RTS/DTR reset can leave the chip in download mode
+    ("boot:0x0 (USB_BOOT) ... wait usb download"); a watchdog reset always boots from flash.
+    """
+    cmds = [[sys.executable, "-m", "esptool"]]
+    for exe in ("esptool", "esptool.py"):
+        path = shutil.which(exe)
+        if path:
+            cmds.append([path])
+    for base in cmds:
+        try:
+            r = subprocess.run(base + ["-p", port, "--after", "watchdog-reset", "read-mac"],
+                               capture_output=True, text=True, timeout=30)
+        except (OSError, subprocess.TimeoutExpired):
+            continue
+        if r.returncode == 0:
+            return True
+    return False
+
+
+def rts_reset(s: "serial.Serial") -> None:
+    # Classic EN pulse via RTS; re-send DTR after each RTS change (Windows needs it to propagate).
     s.rts = True
-    time.sleep(0.2)
+    s.dtr = False
+    time.sleep(0.1)
     s.rts = False
+    s.dtr = False
 
 
 def main() -> int:
@@ -45,7 +70,10 @@ def main() -> int:
     ap.add_argument("port", help="serial port, e.g. COM5")
     ap.add_argument("-t", "--time", type=float, default=10.0, help="capture duration in seconds (default 10)")
     ap.add_argument("-b", "--baud", type=int, default=115200, help="baud rate (default 115200)")
-    ap.add_argument("--reset", action="store_true", help="hardware-reset the chip before capturing")
+    ap.add_argument("--reset", action="store_true",
+                    help="reset the chip into the app before capturing (esptool watchdog reset)")
+    ap.add_argument("--reset-method", choices=("watchdog", "rts"), default="watchdog",
+                    help="watchdog (default, needs esptool) or rts (UART-bridge boards)")
     ap.add_argument("-o", "--out", help="also write the log to this file (put it under logs/)")
     ap.add_argument("--until", help="stop early once this text appears in the output")
     ap.add_argument("--timestamps", action="store_true", help="prefix each line with elapsed seconds")
@@ -55,6 +83,13 @@ def main() -> int:
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     except AttributeError:
         pass
+
+    if args.reset and args.reset_method == "watchdog":
+        if esptool_watchdog_reset(args.port):
+            print("[serial_capture] chip reset (watchdog)", file=sys.stderr)
+        else:
+            print("[serial_capture] esptool watchdog reset failed - falling back to RTS reset", file=sys.stderr)
+            args.reset_method = "rts"
 
     try:
         s = open_port(args.port, args.baud)
@@ -68,8 +103,8 @@ def main() -> int:
         out = open(args.out, "w", encoding="utf-8", errors="replace", newline="\n")
 
     print(f"[serial_capture] {args.port} @ {args.baud}, {args.time:g} s", file=sys.stderr)
-    if args.reset:
-        hard_reset(s)
+    if args.reset and args.reset_method == "rts":
+        rts_reset(s)
 
     start = time.monotonic()
     deadline = start + args.time

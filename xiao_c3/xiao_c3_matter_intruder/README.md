@@ -75,4 +75,11 @@ First run, at a desk about −42 dBm from the access point:
 | Idle after calibration | 0.85–0.94 × threshold; one single-window spike (1.10×), filtered by the 2-window rule |
 | Firmware size | 0.81 MB (19 % of a 1 MB app partition free) |
 
-_Walk-test detection rate and latency are still to be measured._
+**Walk test 1** (2 min: walking in the room for 60 s, then leaving for the adjacent room):
+| Phase | Result |
+|-------|--------|
+| Walking in the room | Detected: scores 1.0–2.3× the threshold, ~70 % of windows above it, occupied throughout |
+| After leaving | Switched to vacant 30 s after the last motion, matching the hold time |
+| Walking in the adjacent room | Weak response (~1.1×), occasionally crossing the threshold |
+
+_Next: tune the threshold so it separates in-room motion from the adjacent room._

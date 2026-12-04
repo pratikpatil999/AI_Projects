@@ -59,8 +59,12 @@ static void on_event(void *arg, esp_event_base_t base, int32_t id, void *data)
         esp_wifi_sta_get_ap_info(&ap);
         s_failures = 0;
         s_connected = true;
+#if CONFIG_APP_LOG_NETWORK_IDS
         ESP_LOGI(TAG, "Connected: ip " IPSTR ", gw " IPSTR ", bssid " MACSTR ", ch %d, rssi %d dBm",
                  IP2STR(&ev->ip_info.ip), IP2STR(&ev->ip_info.gw), MAC2STR(ap.bssid), ap.primary, ap.rssi);
+#else
+        ESP_LOGI(TAG, "Connected: ch %d, rssi %d dBm", ap.primary, ap.rssi);
+#endif
         // Stay on this access point from now on.
         if (!s_cfg.sta.bssid_set || memcmp(s_cfg.sta.bssid, ap.bssid, 6) != 0) {
             memcpy(s_cfg.sta.bssid, ap.bssid, 6);
@@ -85,6 +89,9 @@ void wifi_sta_start(const wifi_sta_cbs_t *cbs)
 
     // The Wi-Fi driver's info logs include the SSID: keep them to warnings and above.
     esp_log_level_set("wifi", ESP_LOG_WARN);
+#if !CONFIG_APP_LOG_NETWORK_IDS
+    esp_log_level_set("esp_netif_handlers", ESP_LOG_WARN);   // prints the IP and gateway
+#endif
 
     wifi_init_config_t init = WIFI_INIT_CONFIG_DEFAULT();
     ESP_ERROR_CHECK(esp_wifi_init(&init));

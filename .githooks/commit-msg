@@ -1,5 +1,10 @@
 #!/bin/sh
-# Rejects commit messages containing any string from .git/info/secret-patterns.
+# Rejects commit messages containing a MAC/BSSID, a private IP address, or any string
+# from .git/info/secret-patterns.
+if grep -v '^#' "$1" | sh .githooks/has-network-ids; then
+    echo "commit-msg: BLOCKED — commit message contains a MAC/BSSID or private IP address" >&2
+    exit 1
+fi
 pat_file=$(git rev-parse --git-path info/secret-patterns)
 [ -f "$pat_file" ] || exit 0
 tmp=$(mktemp)

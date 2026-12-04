@@ -16,6 +16,13 @@ menu "App Wi-Fi"
         default ""
         help
             Set in sdkconfig.secrets (gitignored), never in sdkconfig.defaults.
+
+    config APP_LOG_NETWORK_IDS
+        bool "Log IP, gateway and BSSID on connect"
+        default n
+        help
+            Debug aid. A BSSID can reveal the approximate location of the access point, so keep
+            this off and never publish logs captured with it on.
 endmenu
 
 menu "CSI sensing"

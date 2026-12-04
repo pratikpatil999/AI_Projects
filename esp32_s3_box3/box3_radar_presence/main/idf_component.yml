@@ -1,0 +1,5 @@
+dependencies:
+  idf: ">=5.4"
+  espressif/at581x: "^2.0.0"
+  espressif/esp-box-3: "^3.2.1"
+

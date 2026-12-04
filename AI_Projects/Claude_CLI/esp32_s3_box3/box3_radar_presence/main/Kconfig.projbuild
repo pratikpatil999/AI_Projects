@@ -1,0 +1,42 @@
+menu "BOX-3 Radar"
+
+    config RADAR_OUT_GPIO
+        int "Radar presence output GPIO"
+        default 21
+        help
+            AT581X OUT pin on the ESP32-S3-BOX-3-SENSOR dock (high = motion).
+
+    config RADAR_I2C_SDA_GPIO
+        int "Sensor-dock I2C SDA GPIO"
+        default 41
+
+    config RADAR_I2C_SCL_GPIO
+        int "Sensor-dock I2C SCL GPIO"
+        default 40
+
+    config RADAR_DELTA
+        int "Detection threshold (delta, 0-1023; larger = shorter range)"
+        range 0 1023
+        default 200
+
+    config RADAR_GAIN
+        int "Receiver gain stage (0-12; recommended 3-9, higher = less gain)"
+        range 0 12
+        default 3
+
+    config RADAR_KEEP_MS
+        int "Output hold time after a trigger (ms)"
+        range 1 60000
+        default 1500
+
+    config RADAR_PROTECT_MS
+        int "Blind time after output drops (ms)"
+        range 0 60000
+        default 1000
+
+    config RADAR_STATUS_PERIOD_S
+        int "Status log period (s)"
+        range 1 3600
+        default 10
+
+endmenu

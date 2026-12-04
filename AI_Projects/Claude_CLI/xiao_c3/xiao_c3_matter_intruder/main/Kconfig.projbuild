@@ -1,4 +1,10 @@
 menu "App Wi-Fi"
+    config APP_HOSTNAME
+        string "Network hostname"
+        default "xiao-c3-intruder"
+        help
+            Name shown in the router / Google Home device list (DHCP hostname).
+
     config APP_WIFI_SSID
         string "Wi-Fi SSID"
         default ""
@@ -10,4 +16,62 @@ menu "App Wi-Fi"
         default ""
         help
             Set in sdkconfig.secrets (gitignored), never in sdkconfig.defaults.
+endmenu
+
+menu "CSI sensing"
+    config APP_PING_INTERVAL_MS
+        int "Ping interval to the router (ms)"
+        default 10
+        range 5 1000
+        help
+            Each ping reply from the router yields one CSI sample. 10 ms = ~100 samples/s.
+
+    config APP_WINDOW_MS
+        int "Analysis window (ms)"
+        default 1000
+        range 200 5000
+        help
+            CSI samples are grouped into windows; one motion score is computed per window.
+
+    config APP_MIN_PKTS_PER_WINDOW
+        int "Minimum CSI samples for a valid window"
+        default 20
+        range 5 500
+
+    config APP_CALIB_DELAY_S
+        int "Countdown before calibration (s)"
+        default 15
+        range 0 300
+        help
+            Time to leave the area (or keep still) before the empty-room baseline is recorded.
+
+    config APP_CALIB_DURATION_S
+        int "Calibration duration (s)"
+        default 30
+        range 5 120
+
+    config APP_DETECT_K_X10
+        int "Threshold = baseline mean + K x std; K in tenths"
+        default 40
+        range 5 500
+        help
+            40 means K = 4.0. Higher = fewer false alarms, lower = more sensitive.
+
+    config APP_DETECT_MIN_MARGIN_PCT
+        int "Minimum threshold margin above baseline mean (%)"
+        default 15
+        range 0 500
+        help
+            Guards against a threshold that sits too close to the baseline when the
+            calibration was unusually quiet.
+
+    config APP_DETECT_CONSECUTIVE
+        int "Windows above threshold needed to report motion"
+        default 2
+        range 1 20
+
+    config APP_HOLD_TIME_S
+        int "Occupancy hold time after last motion (s)"
+        default 30
+        range 1 3600
 endmenu

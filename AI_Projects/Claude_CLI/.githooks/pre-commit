@@ -29,6 +29,14 @@ for f in $(printf '%s\n' "$staged" | grep -v '\.example$'); do
     fi
 done
 
+# Pasted serial logs: MAC/BSSID or private IP addresses.
+for f in $staged; do
+    if git show ":$f" 2>/dev/null | sh .githooks/has-network-ids; then
+        echo "pre-commit: BLOCKED — $f contains a MAC/BSSID or private IP address (scrub it)" >&2
+        fail=1
+    fi
+done
+
 # Literal secret strings from .git/info/secret-patterns.
 pat_file=$(git rev-parse --git-path info/secret-patterns)
 if [ -f "$pat_file" ]; then

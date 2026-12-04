@@ -19,7 +19,8 @@ tools/                shared scripts (serial log capture, git guard tests)
 ## Tooling
 - `tools/serial_capture.py <PORT> [-t SECONDS] [--reset] [-o FILE]`: a non-interactive,
   time-limited serial log capture (pyserial) that handles USB-Serial-JTAG re-enumeration.
-- `tools/test_git_guards.sh`: a self-test proving that ignored files and secret strings can't be committed.
+- `tools/test_git_guards.sh`: a self-test proving that ignored files, secret strings, and
+  MAC/private IP addresses can't be committed.
 
 ## Credentials
 No credentials are stored in this repo. Each project reads its Wi-Fi settings from a local, gitignored

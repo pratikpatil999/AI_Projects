@@ -13,7 +13,7 @@ board and the home router.
 |------|-------|
 | Seeed Studio XIAO ESP32-C3 | RISC-V @160 MHz, 4 MB flash, Wi-Fi 4 + BLE 5 |
 | External U.FL antenna | improves link stability and CSI sensitivity |
-| Google Nest Wifi Pro | Wi-Fi AP (CSI source) and Matter controller via Google Home |
+| Wi-Fi mesh router | Access point (CSI source); Matter controller via Google Home |
 
 ## How it works
 1. **Steady CSI source.** The ESP32-C3 joins the strongest mesh point (2.4 GHz, 20 MHz, power
@@ -55,6 +55,7 @@ idf.py -p <PORT> flash
 python ../../tools/serial_capture.py <PORT> -t 60 --reset   # start the app and capture its logs
 ```
 Credentials are never committed: `CMakeLists.txt` loads `sdkconfig.secrets` only if it exists.
+The serial log leaves out the SSID, IP, gateway and BSSID unless `APP_LOG_NETWORK_IDS` is enabled.
 
 > On the XIAO's built-in USB-Serial-JTAG, the reset at the end of `idf.py flash` leaves the chip in
 > download mode. `serial_capture.py --reset` uses esptool's watchdog reset, which boots the app.
